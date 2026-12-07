@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Local data, generated results, and model assets
+/data/*
+!/data/.gitkeep
+/outputs/
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.mp4
+*.avi
+*.mov
+
+# Credentials
+.env
+.env.*
+!.env.example
