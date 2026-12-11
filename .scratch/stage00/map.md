@@ -2,13 +2,15 @@
 
 ## Notes
 
-- [Published spec](spec.md), [resolved grilling ticket](issues/01-setup.md), and [ready-for-agent task](issues/02-environment-dataset-setup.md).
-- Real data was downloaded to establish facts for the interview. No implementation is authorized. Premature implementation files were removed, and tracked dependency files restored.
+- [Published spec](spec.md), [resolved grilling ticket](issues/01-setup.md), and [resolved parent task](issues/02-environment-dataset-setup.md).
+- Historical interview state: real data established source facts; implementation was not yet authorized and premature files were removed. Superseded by the user explicit implement-spec request and completed implementation below.
 - Source metadata, annotations, camera JSON, and timesync files remain local under data/raw/egoexo4d; provisional survey artifacts under data/processed/stage00.
 
 ## Decisions-so-far
 
-- Review findings against `20ef2ae` addressed: glossary availability preserved with separate inspection retention, strict duplicate-key source/config JSON parsing, and shared source-path/hash operations. Public regressions and full 42-test suite passed; see [review resolution](../../docs/stage00-review-resolution.md) and refreshed [acceptance evidence](../../docs/stage00-acceptance.md). Parent/spec closure remains pending final review.
+- [02 - Stage 00 parent](issues/02-environment-dataset-setup.md) and [canonical spec](spec.md) resolved on `codex/stage00-integration`: all slices and review fixes delivered, 42 fixtures passed, six native video previews and clean-kernel real-data acceptance completed, and all 29 raw hashes unchanged. See [acceptance evidence](../../docs/stage00-acceptance.md) and [review resolution](../../docs/stage00-review-resolution.md).
+
+- Review findings against `20ef2ae` addressed: glossary availability preserved with separate inspection retention, strict duplicate-key source/config JSON parsing, and shared source-path/hash operations. Public regressions and full 42-test suite passed; see [review resolution](../../docs/stage00-review-resolution.md) and refreshed [acceptance evidence](../../docs/stage00-acceptance.md). Parent task 02 and canonical spec are now resolved.
 
 - [08 � Complete research inspection](issues/08-reproduce-research-inspection-workflow.md) resolved: locked fresh `.venv`, 33 fixture tests, offline-guarded fresh kernel, all six native previews, full body/hand counts and independent windows, and 29 raw-file hashes unchanged. Real smoke validated 21 assets with no structural errors. See [acceptance evidence](../../docs/stage00-acceptance.md); generated inventories and executed notebook remain ignored.
 
@@ -21,12 +23,12 @@
 
 - User approved both body and hand, original-resolution data under the repo, at least two synchronized camera views, a 20 GiB cap, and allowing separate takes for body and hand.
 - User approved Lab22 credential creation and local configuration; secrets remain outside the repository.
-- Grilling is complete: the user confirmed the consolidated shared understanding. Implementation remains a separate explicit request.
+- Grilling is complete: the user confirmed the consolidated shared understanding. Implementation then required a separate explicit request; the later implement-spec request authorized the completed work.
 - User confirmed all four data-policy questions: the three takes are a setup subset only; preserve incomplete and empty samples; preserve every source annotation record with unresolved identity explicit; retain manual and auto placements with provenance and optional manual-only inspection. See [spec](spec.md#implementation-decisions).
 - User confirmed Q5–Q9: freeze setup coverage and retain official source splits; use documented name-based 17/21/21 representations with source references; preserve frames with unavailable capture timestamps; keep original/undistorted image spaces distinct and defer geometry to Stage 01; use the official Lab22 downloader and keep local preparation limited to indexing/validation/documentation.
 - User confirmed Q10–Q12: structural errors prevent acceptance while legitimate missing data remains supported; raw sources remain unchanged and local inventories are reproducible offline; completion requires the locked environment, manifest/validator, schema docs, clean-kernel notebook, all-record accounting, fixture tests, and real-subset smoke evidence.
-- User confirmed the single public dataset-access/preparation testing boundary. Published the requested template-based spec and [ready-for-agent task](issues/02-environment-dataset-setup.md); [grilling ticket](issues/01-setup.md) resolved.
-- The user approved the six-ticket vertical-slice breakdown and its blocking edges. Published tickets 03–08 with ready-for-agent status. The parent ticket 02 and canonical spec remain unchanged; publication does not authorize implementation.
+- User confirmed the single public dataset-access/preparation testing boundary. Published the requested template-based spec and [resolved parent task](issues/02-environment-dataset-setup.md); [grilling ticket](issues/01-setup.md) resolved.
+- The user approved the six-ticket vertical-slice breakdown and its blocking edges. Published tickets 03–08 with ready-for-agent status. At publication, parent ticket 02 and canonical spec were unchanged and implementation was not authorized; the later implement-spec request authorized the completed work.
 
 ## Implementation slices
 
@@ -39,14 +41,14 @@
 | [07 — Validate and reproduce the complete setup inventory](issues/07-validate-reproducible-setup-inventory.md) | Offline deterministic manifest/inventory and validation diagnostics | 05, 06 |
 | [08 — Reproduce the complete research inspection workflow](issues/08-reproduce-research-inspection-workflow.md) | Every selected view, real-data smoke evidence, clean-kernel notebook | 07 |
 
-Every slice includes observable public behavior, a command/notebook demonstration, and relevant tests. No prefactoring is needed for the current scaffold. The initial child-ticket frontier is 03; completing it unblocks 04 and 05. Ticket 02 is the unchanged parent, not a prerequisite for its own child work.
+Every slice includes observable public behavior, a command/notebook demonstration, and relevant tests. No prefactoring is needed for the current scaffold. The historical initial frontier was 03. All six child tickets and parent 02 are now resolved.
 
 - [06 - Placement coverage](issues/06-compare-placement-coverage.md) resolved: manual-only inspection retains every source position and provenance; full inventory remains independent of per-view/skeleton observation counts. Three red-to-green cycles; integration suite 20 passed; real-source counts match source notes and raw hashes unchanged.
 
 ## Fog
 
-- No open Stage 00 specification decisions remain. The spec is published with ready-for-agent status; implementation has not started.
-- Final experiment subset selection remains later work under the confirmed setup-only scope. Implementation requires a separate explicit request.
+- No open Stage 00 implementation, review, or acceptance work remains. The canonical spec and parent task 02 are resolved.
+- Final experiment subset selection remains later work under the confirmed setup-only scope. The later implement-spec request authorized the completed Stage 00 work.
 - Existing local fit/validation/test labels and record-0 survey selection are provisional, not agreed evaluation policies.
 
 

@@ -1,7 +1,7 @@
 # Stage 00 — Reproducible Environment and Dataset Access
 
 Type: task
-Status: ready-for-agent
+Status: resolved
 
 Spec: [Stage 00 — Environment and Dataset Setup](../spec.md)
 
@@ -19,3 +19,10 @@ Use the user-confirmed public dataset-access/preparation boundary. Small fixture
 
 - Published through the user-invoked to-spec skill after the completed grilling session. All twelve design decisions and the proposed testing boundary were explicitly confirmed.
 - Ready-for-agent indicates specification readiness. No implementation is authorized by this publication; wait for a separate explicit implementation request.
+
+
+## Answer
+
+Resolved on `codex/stage00-integration` after tickets 03–08 and the review fixes were integrated. The read-only public dataset-access/preparation workflow now preserves all annotation records, name-based 17/21/21 skeletons, source availability and separate inspection retention, placement provenance, separate 2D/reference access, explicit synchronization boundaries, camera/image-space provenance, and deterministic offline validation/inventories. Duplicate JSON keys fail with source diagnostics.
+
+Acceptance passed: 42 public-boundary fixtures; locked fresh environment; real smoke with 21 required assets, three takes and zero structural errors; five clean-kernel notebook cells and six native-resolution video previews; all 29 raw-file hashes unchanged. The fixed setup subset remains below the 20 GiB cap. Geometry and final experiment split design remain later work. See [acceptance evidence](../../../docs/stage00-acceptance.md) and [review resolution](../../../docs/stage00-review-resolution.md). Original approved requirements and historical comments remain preserved above.

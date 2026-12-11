@@ -16,4 +16,4 @@ A minimal annotation-source helper now serves access, inventory and preparation.
 
 ## Verification
 
-The review checkout installed its own locked environment using `uv sync --locked` (Python 3.12.16). All 42 fixtures passed in that environment. Latest integration was merged before completion (already up to date). Real-source and exact notebook results are recorded in the acceptance evidence update. Parent ticket and canonical spec remain open for final integration review.
+The review checkout installed its own locked environment using `uv sync --locked` (Python 3.12.16). All 42 fixtures passed in that environment. Latest integration was merged before completion (already up to date). Real-source and exact notebook results are recorded in the acceptance evidence update. Final integration review completed; the parent ticket and canonical spec are resolved.

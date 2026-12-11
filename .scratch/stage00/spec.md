@@ -1,7 +1,7 @@
 # Stage 00 — Environment and Dataset Setup
 
 Type: spec
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -106,7 +106,7 @@ Provide a reproducible offline inventory and setup manifest, schema documentatio
 - Execute the research notebook from a clean project kernel as end-to-end acceptance evidence. It must import the package, inspect the selected data, distinguish sampled displays from full populations, and report metadata, availability, placement coverage, and synchronization limitations.
 - Completion also requires installing the locked environment and importing the package from a fresh shell. Verify bounded single-frame access without loading complete video sequences into RAM, and unchanged raw files after the workflow.
 - Prior art: the repository currently has only the package scaffold, dependency configuration including pytest, and an initial import notebook. There is no existing dataset loader, validator, dataset test suite, or richer test boundary to reuse. Use the existing pytest toolchain; do not claim a nonexistent precedent or introduce a new test framework.
-- These are future acceptance requirements. No Stage 00 implementation or passing test results are claimed by publishing this spec.
+- Historical publication note: these were future acceptance requirements when the spec was published. Implementation and passing acceptance evidence are now recorded in Answer below.
 
 ## Out of Scope
 
@@ -157,3 +157,10 @@ Primary references for later schema documentation:
 - [Official EgoPose preparation utilities](https://github.com/EGO4D/ego-exo4d-egopose/blob/main/handpose/data_preparation/utils/utils.py)
 - [Project Aria calibration format](https://facebookresearch.github.io/projectaria_tools/docs/open_datasets/ego-exo4d/ego-exo4d_data_format)
 - [Official Lab22 CLI package](https://pypi.org/project/lab22/)
+
+
+## Answer
+
+Resolved on `codex/stage00-integration` after tickets 03–08 and the review fixes were integrated. The read-only public dataset-access/preparation workflow now preserves all annotation records, name-based 17/21/21 skeletons, source availability and separate inspection retention, placement provenance, separate 2D/reference access, explicit synchronization boundaries, camera/image-space provenance, and deterministic offline validation/inventories. Duplicate JSON keys fail with source diagnostics.
+
+Acceptance passed: 42 public-boundary fixtures; locked fresh environment; real smoke with 21 required assets, three takes and zero structural errors; five clean-kernel notebook cells and six native-resolution video previews; all 29 raw-file hashes unchanged. The fixed setup subset remains below the 20 GiB cap. Geometry and final experiment split design remain later work. See [acceptance evidence](../../docs/stage00-acceptance.md) and [review resolution](../../docs/stage00-review-resolution.md). Original approved requirements and historical comments remain preserved above.
