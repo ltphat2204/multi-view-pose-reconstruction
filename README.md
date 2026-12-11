@@ -96,3 +96,8 @@ writes a deterministic full manifest/inventory to
 `data/processed/stage00/setup-inventory.json`, returns a failing exit code for
 structural errors or missing selected assets, and leaves raw data unchanged.
 See [preparation schema and validation rules](docs/setup-preparation.md).
+
+Run the complete clean-kernel research inspection with
+`uv run python scripts/execute_stage00.py` and the six-view smoke check with
+`uv run python -m pose_reconstruction.prepare --smoke`. See the
+[complete workflow and evidence outputs](docs/setup-preparation.md#complete-research-notebook-and-real-subset-smoke-check).
