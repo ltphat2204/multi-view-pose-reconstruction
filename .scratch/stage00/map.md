@@ -8,6 +8,8 @@
 
 ## Decisions-so-far
 
+- [07 - Reproducible setup inventory](issues/07-validate-reproducible-setup-inventory.md) resolved: offline deterministic complete manifest/validation covers all configured sources, all annotation records and complete time/camera provenance. Suite 32 passed; real 21-asset validation passed; repeated report SHA-256 ba2354071c5160a5326197c345d6d3949e0bdcdb93fc5d4c0d37aa7138527327 and all source hashes unchanged. Ticket 08 retains final notebook/smoke acceptance.
+
 - [05 — Frame context and camera conventions](issues/05-trace-time-and-camera-conventions.md) resolved: exact tutorial capture-row mapping, unavailable final boundary, clock/image-space provenance and static/indexed source cameras; seven fixture tests pass, real first/final frame and Aria metadata demonstrated, five raw checksums unchanged.
 - [04 � Inspect every annotation record](issues/04-inspect-all-annotation-records.md) resolved: all-record 17/21/21 access separates 2D and references, preserves source/availability/placement, and supplies offline inventory command plus notebook example. Thirteen fixtures pass; real body records34/101/106 and hand30/95/92 include four empty hand records.
 
