@@ -1,0 +1,12 @@
+{
+  "dataset": "Ego-Exo4D",
+  "release": "v2",
+  "purpose": "setup",
+  "resolution": [3840, 2160],
+  "fps": 30,
+  "takes": [
+    {"take_name": "cmu_bike02_4", "take_uid": "80ad3fed-5d6d-4d0a-b160-b0ce4d06ab81", "cameras": ["cam01", "cam03"], "frame_range": [0, 109], "split": "train"},
+    {"take_name": "cmu_bike08_5", "take_uid": "7dbdb2ef-939a-44a8-a0ee-92f36cc7428b", "cameras": ["cam01", "cam02"], "frame_range": [0, 478], "split": "train"},
+    {"take_name": "georgiatech_covid_14_7", "take_uid": "b19462f1-e7fa-4b90-83da-931b1e9d50e2", "cameras": ["cam03", "cam04"], "frame_range": [0, 1036], "split": "train"}
+  ]
+}
