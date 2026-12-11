@@ -26,7 +26,10 @@ def load_records(dataset, take, kind, reference=False):
         raise ValueError('Annotation kind must be body or hand')
     selection = dataset.take(take)['selection']
     source = f"annotations/ego_pose/{selection['split']}/{kind}/annotation/{selection['take_uid']}.json"
-    data = json.loads((dataset.root / source).read_text())
+    try:
+        data = json.loads((dataset.root / source).read_text())
+    except json.JSONDecodeError as error:
+        raise ValueError(f'{source}: malformed JSON: {error}') from error
     output = []
     if not isinstance(data, dict):
         raise ValueError(f'{source}: annotations must be a frame-keyed object')
