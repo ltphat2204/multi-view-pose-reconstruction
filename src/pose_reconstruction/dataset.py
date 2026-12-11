@@ -72,3 +72,18 @@ class Dataset:
         """Inspect capture clock provenance separately from playback time."""
         from .frame_context import frame_context
         return frame_context(self, take, camera, frame)
+
+    def annotation_inputs(self, take, kind):
+        """Every 2D annotation record; no 3D reference fields are returned."""
+        from .annotations import load_records
+        return load_records(self, take, kind)
+
+    def ground_truth(self, take, kind):
+        """Every reference record, exposed independently of annotation input."""
+        from .annotations import load_records
+        return load_records(self, take, kind, reference=True)
+
+    def annotation_inventory(self, take, kind):
+        """Full unfiltered record population, including empty records."""
+        from .annotations import inventory
+        return inventory(self, take, kind)
