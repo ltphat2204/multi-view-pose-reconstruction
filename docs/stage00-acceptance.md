@@ -81,3 +81,9 @@ Camera matrices are preserved with unknown conventions; no overlays or numerical
 calibration claims are made. Validation inspects selected video boundaries, not
 every encoded frame. Final split design, detectors, association and reconstruction
 remain later work.
+
+## Review fix acceptance rerun
+
+On 2026-12-11, `codex/stage00-review` installed its own locked Python 3.12.16 environment and passed **42 fixtures**. The availability and duplicate-key regressions were first observed failing, then passed after implementation. Source `available` now remains true for supplied filtered observations, while the separate 2D `retained` flag selects inspection coordinates. All file-based JSON inputs reject duplicate keys with source/key diagnostics. See [review resolution](stage00-review-resolution.md).
+
+The same preparation/smoke and exact notebook runner commands above were repeated with the review checkout and its own interpreter/configuration. Smoke again passed with **21 assets, three takes and no errors**. All **five code cells** completed without errors and produced **six PNG previews**; the notebook now displays `retained` beside source availability. `smoke-inventory.json` and `research-inspection.json` are identical. All **29 raw hashes** match both the prior acceptance baseline and the final execution evidence. The runner again reported its offline guard and credential allowlist. Refreshed generated reports, executed notebook and execution evidence remain ignored in the original source repository's processed area.

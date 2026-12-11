@@ -26,7 +26,7 @@ def test_all_records_name_order_and_separate_reference(tmp_path):
     assert record['person_id'] is None and record['track_id'] is None
     skeleton = record['views']['cam03']['body']
     assert len(skeleton['joints']) == 17
-    assert skeleton['joints'][0] == {'name': 'nose', 'available': True, 'coordinates': [1, 2], 'placement': 'manual', 'confidence': None, 'visibility': None, 'original_fields': raw['annotation2D']['cam03']['nose']}
+    assert skeleton['joints'][0] == {'name': 'nose', 'available': True, 'coordinates': [1, 2], 'placement': 'manual', 'retained': True, 'confidence': None, 'visibility': None, 'original_fields': raw['annotation2D']['cam03']['nose']}
     assert skeleton['joints'][1]['name'] == 'left-eye'
     assert skeleton['joints'][1]['available'] is False
     assert skeleton['joints'][1]['coordinates'] is None
@@ -97,11 +97,14 @@ def test_manual_inspection_preserves_source_positions_and_raw_observations(tmp_p
     assert [r['provenance'] for r in filtered] == [r['provenance'] for r in original]
     assert filtered[0]['views'] == {}
     auto = filtered[1]['views']['cam01']['body']['joints'][0]
-    assert auto['available'] is False and auto['coordinates'] is None
+    assert auto['available'] is True and auto['retained'] is False and auto['coordinates'] is None
+    assert filtered[1]['views']['cam01']['body']['joints'][1]['available'] is False
+    assert filtered[1]['views']['cam01']['body']['joints'][1]['retained'] is False
     assert auto['placement'] == 'auto' and auto['confidence'] is None
     assert auto['original_fields'] == {'x': 1, 'y': 2, 'placement': 'auto'}
     assert filtered[2]['views']['cam01']['body']['joints'][0]['coordinates'] == [3, 4]
-    assert filtered[2]['views']['cam01']['body']['joints'][1]['available'] is False
+    assert filtered[2]['views']['cam01']['body']['joints'][1]['available'] is True
+    assert filtered[2]['views']['cam01']['body']['joints'][1]['retained'] is False
     assert dataset.annotation_inputs('demo', 'body') == original
     assert dataset.annotation_inputs('demo', 'body', manual_only=True) == filtered
 
@@ -133,5 +136,6 @@ def test_manual_command_keeps_source_population_and_reports_filtered_coverage(tm
     assert body['coverage']['totals']['source_observations'] == 1
     assert body['coverage']['totals']['retained_observations'] == 0
     assert body['sample'][0]['provenance']['record_position'] == 0
-    assert body['sample'][0]['views']['cam01']['body']['joints'][0]['available'] is False
+    assert body['sample'][0]['views']['cam01']['body']['joints'][0]['available'] is True
+    assert body['sample'][0]['views']['cam01']['body']['joints'][0]['retained'] is False
     assert {p: p.read_bytes() for p in before} == before

@@ -1,6 +1,6 @@
 """Read-only access to the local Ego-Exo4D setup subset."""
 import copy
-import json
+from .sources import load_json
 from pathlib import Path
 
 
@@ -11,8 +11,8 @@ class Dataset:
         self.root = Path(root)
         if config is None:
             config = Path(__file__).resolve().parents[2] / 'configs' / 'stage00.json'
-        self.config = copy.deepcopy(config) if isinstance(config, dict) else json.loads(Path(config).read_text())
-        self._takes = json.loads((self.root / 'takes.json').read_text())
+        self.config = copy.deepcopy(config) if isinstance(config, dict) else load_json(config)
+        self._takes = load_json(self.root / 'takes.json')
 
     def list_takes(self):
         return tuple(t['take_name'] for t in self.config['takes'])
@@ -83,7 +83,7 @@ class Dataset:
                     for skeleton in view.values():
                         for joint in skeleton['joints']:
                             if joint['placement'] != 'manual':
-                                joint['available'] = False
+                                joint['retained'] = False
                                 joint['coordinates'] = None
         return records
 

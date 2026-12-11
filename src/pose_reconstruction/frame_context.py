@@ -1,6 +1,6 @@
 """Frame clock provenance; no geometry or annotation normalization."""
 import csv
-import json
+from .sources import load_json
 import math
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -22,7 +22,7 @@ def frame_context(dataset, take, camera, frame):
         capture_key = (capture_stat.st_mtime_ns, capture_stat.st_size)
         cached_captures = getattr(dataset, '_capture_catalog', None)
         if cached_captures is None or cached_captures[0] != capture_key:
-            cached_captures = (capture_key, json.loads(capture_path.read_text()))
+            cached_captures = (capture_key, load_json(capture_path))
             dataset._capture_catalog = cached_captures
         captures = cached_captures[1]
         matches = [c for c in captures if c['capture_uid'] == metadata['capture_uid']]

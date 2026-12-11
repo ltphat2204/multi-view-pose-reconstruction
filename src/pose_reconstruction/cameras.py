@@ -1,5 +1,5 @@
 """Source camera entries, preserving uncertainty rather than inferring geometry."""
-import json
+from .sources import load_json
 
 
 def camera_metadata(dataset, take, camera, frame):
@@ -8,10 +8,7 @@ def camera_metadata(dataset, take, camera, frame):
     dataset._selected_frame(take, next(iter(selected['videos'])), frame)
     selection = selected['selection']
     source = f"annotations/ego_pose/{selection['split']}/camera_pose/{selection['take_uid']}.json"
-    try:
-        metadata = json.loads((dataset.root / source).read_text())
-    except json.JSONDecodeError as error:
-        raise ValueError(f'{source}: malformed camera JSON: {error}') from error
+    metadata = load_json(dataset.root / source)
     if not isinstance(metadata, dict):
         raise ValueError(f'{source}: camera metadata must be an object')
     identity = metadata.get('metadata', {})

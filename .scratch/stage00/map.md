@@ -8,6 +8,8 @@
 
 ## Decisions-so-far
 
+- Review findings against `20ef2ae` addressed: glossary availability preserved with separate inspection retention, strict duplicate-key source/config JSON parsing, and shared source-path/hash operations. Public regressions and full 42-test suite passed; see [review resolution](../../docs/stage00-review-resolution.md) and refreshed [acceptance evidence](../../docs/stage00-acceptance.md). Parent/spec closure remains pending final review.
+
 - [08 — Complete research inspection](issues/08-reproduce-research-inspection-workflow.md) resolved: locked fresh `.venv`, 33 fixture tests, offline-guarded fresh kernel, all six native previews, full body/hand counts and independent windows, and 29 raw-file hashes unchanged. Real smoke validated 21 assets with no structural errors. See [acceptance evidence](../../docs/stage00-acceptance.md); generated inventories and executed notebook remain ignored.
 
 - [07 - Reproducible setup inventory](issues/07-validate-reproducible-setup-inventory.md) resolved: offline deterministic complete manifest/validation covers all configured sources, all annotation records and complete time/camera provenance. Suite 32 passed; real 21-asset validation passed; repeated report SHA-256 ba2354071c5160a5326197c345d6d3949e0bdcdb93fc5d4c0d37aa7138527327 and all source hashes unchanged. Ticket 08 retains final notebook/smoke acceptance.

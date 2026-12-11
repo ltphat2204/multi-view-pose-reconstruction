@@ -129,3 +129,43 @@ def test_research_inspection_reports_sample_counts_separately_from_inventory(set
     assert body['sampled_record_count'] == 1
     assert body['sample']['provenance']['record_position'] == 0
     assert inspection['annotation_samples'][1]['source_record_count'] == 2
+
+
+@pytest.mark.parametrize('source,text,key', [
+    ('annotations/ego_pose/train/body/annotation/t.json', '{"0":[{}],"0":[]}', '0'),
+    ('annotations/ego_pose/train/body/annotation/t.json', '{"0":[{"annotation2D":{},"annotation2D":{}}]}', 'annotation2D'),
+    ('annotations/ego_pose/train/body/annotation/t.json', '{"0":[{"annotation2D":{"cam01":{"nose":{},"nose":{}}}}]}', 'nose'),
+    ('annotations/ego_pose/train/body/annotation/t.json', '{"0":[{"take_uid":"t","take_uid":"t"}]}', 'take_uid'),
+    ('annotations/ego_pose/train/camera_pose/t.json', '{"cam01":{},"cam01":{}}', 'cam01'),
+    ('metadata.json', '{"version":"wrong","version":"v2"}', 'version'),
+    ('takes.json', '[{"take_uid":"lost","take_uid":"t"}]', 'take_uid'),
+    ('captures.json', '[{"capture_uid":"lost","capture_uid":"c"}]', 'capture_uid'),
+])
+def test_duplicate_source_keys_fail_instead_of_losing_data(setup_source, source, text, key):
+    from pose_reconstruction.dataset import Dataset
+    repo, root, config = setup_source
+    (root/source).write_text(text)
+    report = prepare(repo, config=config)
+    assert report['valid'] is False
+    assert any(source in e['reason'] and 'duplicate' in e['reason'] and repr(key) in e['reason'] for e in report['errors']), report['errors']
+    if '/body/' in source:
+        with pytest.raises(ValueError, match='duplicate'):
+            Dataset(root, config).annotation_inputs('demo', 'body')
+    elif '/camera_pose/' in source:
+        with pytest.raises(ValueError, match='duplicate'):
+            Dataset(root, config).camera_metadata('demo', 'cam01', 0)
+    elif source == 'takes.json':
+        with pytest.raises(ValueError, match='duplicate'):
+            Dataset(root, config)
+    elif source == 'captures.json':
+        with pytest.raises(ValueError, match='duplicate'):
+            Dataset(root, config).frame_context('demo', 'cam01', 0)
+
+
+def test_duplicate_configuration_keys_fail_with_source(setup_source):
+    repo, root, config = setup_source
+    path = repo/'selection.json'
+    path.write_text('{"purpose":"lost","purpose":"setup"}')
+    report = prepare(repo, config=path)
+    assert report['valid'] is False
+    assert 'selection.json' in str(report['errors']) and "duplicate object key 'purpose'" in str(report['errors'])
