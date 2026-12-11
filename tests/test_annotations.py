@@ -80,3 +80,11 @@ def test_annotation_command_reports_full_population_and_keeps_raw_unchanged(tmp_
     assert len(report[0]['sample']) == 1
     assert report[1]['inventory']['record_count'] == 0
     assert {p: p.read_bytes() for p in before} == before
+
+
+def test_invalid_json_reports_annotation_source(tmp_path):
+    dataset = annotation_dataset(tmp_path, {})
+    path = tmp_path / 'annotations/ego_pose/train/body/annotation/t1.json'
+    path.write_text('{broken')
+    with pytest.raises(ValueError, match='body/annotation/t1.json'):
+        dataset.annotation_inputs('demo', 'body')
