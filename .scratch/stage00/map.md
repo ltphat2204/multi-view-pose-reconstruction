@@ -35,6 +35,8 @@
 
 Every slice includes observable public behavior, a command/notebook demonstration, and relevant tests. No prefactoring is needed for the current scaffold. The initial child-ticket frontier is 03; completing it unblocks 04 and 05. Ticket 02 is the unchanged parent, not a prerequisite for its own child work.
 
+- [06 - Placement coverage](issues/06-compare-placement-coverage.md) resolved: manual-only inspection retains every source position and provenance; full inventory remains independent of per-view/skeleton observation counts. Three red-to-green cycles; integration suite 20 passed; real-source counts match source notes and raw hashes unchanged.
+
 ## Fog
 
 - No open Stage 00 specification decisions remain. The spec is published with ready-for-agent status; implementation has not started.
