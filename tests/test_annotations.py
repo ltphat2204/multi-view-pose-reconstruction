@@ -88,3 +88,50 @@ def test_invalid_json_reports_annotation_source(tmp_path):
     path.write_text('{broken')
     with pytest.raises(ValueError, match='body/annotation/t1.json'):
         dataset.annotation_inputs('demo', 'body')
+
+
+def test_manual_inspection_preserves_source_positions_and_raw_observations(tmp_path):
+    dataset = annotation_dataset(tmp_path, {'1': [{}, {'annotation2D': {'cam01': {'nose': {'x': 1, 'y': 2, 'placement': 'auto'}}}}, {'annotation2D': {'cam01': {'nose': {'x': 3, 'y': 4, 'placement': 'manual'}, 'left-eye': {'x': 5, 'y': 6}}}}]})
+    original = dataset.annotation_inputs('demo', 'body')
+    filtered = dataset.annotation_inputs('demo', 'body', manual_only=True)
+    assert [r['provenance'] for r in filtered] == [r['provenance'] for r in original]
+    assert filtered[0]['views'] == {}
+    auto = filtered[1]['views']['cam01']['body']['joints'][0]
+    assert auto['available'] is False and auto['coordinates'] is None
+    assert auto['placement'] == 'auto' and auto['confidence'] is None
+    assert auto['original_fields'] == {'x': 1, 'y': 2, 'placement': 'auto'}
+    assert filtered[2]['views']['cam01']['body']['joints'][0]['coordinates'] == [3, 4]
+    assert filtered[2]['views']['cam01']['body']['joints'][1]['available'] is False
+    assert dataset.annotation_inputs('demo', 'body') == original
+    assert dataset.annotation_inputs('demo', 'body', manual_only=True) == filtered
+
+
+def test_placement_coverage_counts_observations_without_redefining_records(tmp_path):
+    dataset = annotation_dataset(tmp_path, {'1': [{}, {'annotation2D': {'cam01': {'nose': {'x': 1, 'y': 2, 'placement': 'auto'}}}}, {'annotation2D': {'cam01': {'nose': {'x': 3, 'y': 4, 'placement': 'manual'}, 'left-eye': {'x': 5, 'y': 6}}, 'cam02': {'nose': {'x': 7, 'y': 8, 'placement': 'manual'}}}}], '2': []}, {'4': [{'annotation2D': {'cam01': {'left_wrist': {'x': 1, 'y': 2, 'placement': 'auto'}, 'right_wrist': {'x': 3, 'y': 4, 'placement': 'manual'}}}}]})
+    full = dataset.placement_coverage('demo', 'body')
+    manual = dataset.placement_coverage('demo', 'body', manual_only=True)
+    assert full['source_inventory'] == manual['source_inventory'] == {'kind': 'body', 'frame_count': 2, 'record_count': 3, 'empty_record_count': 1, 'frame_range': [1, 2]}
+    assert full['totals'] == {'source_observations': 4, 'manual': 2, 'auto': 1, 'other_or_unlabelled': 1, 'retained_observations': 4}
+    assert manual['totals'] == {'source_observations': 4, 'manual': 2, 'auto': 1, 'other_or_unlabelled': 1, 'retained_observations': 2}
+    assert manual['views']['cam01']['body'] == {'source_observations': 3, 'manual': 1, 'auto': 1, 'other_or_unlabelled': 1, 'retained_observations': 1}
+    hands = dataset.placement_coverage('demo', 'hand', manual_only=True)
+    assert hands['views']['cam01']['left_hand']['retained_observations'] == 0
+    assert hands['views']['cam01']['right_hand']['retained_observations'] == 1
+    assert dataset.placement_coverage('demo', 'body') == full
+
+
+def test_manual_command_keeps_source_population_and_reports_filtered_coverage(tmp_path):
+    import subprocess
+    import sys
+    dataset = annotation_dataset(tmp_path, {'1': [{'annotation2D': {'cam01': {'nose': {'x': 1, 'y': 2, 'placement': 'auto'}}}}, {}]})
+    config = tmp_path / 'selection.json'
+    config.write_text(json.dumps(dataset.config))
+    before = {p: p.read_bytes() for p in tmp_path.rglob('*.json')}
+    result = subprocess.run([sys.executable, '-m', 'pose_reconstruction.inspect_annotations', '--root', str(tmp_path), '--config', str(config), '--manual-only'], capture_output=True, text=True, check=True)
+    body = json.loads(result.stdout)[0]
+    assert body['inventory']['record_count'] == 2
+    assert body['coverage']['totals']['source_observations'] == 1
+    assert body['coverage']['totals']['retained_observations'] == 0
+    assert body['sample'][0]['provenance']['record_position'] == 0
+    assert body['sample'][0]['views']['cam01']['body']['joints'][0]['available'] is False
+    assert {p: p.read_bytes() for p in before} == before

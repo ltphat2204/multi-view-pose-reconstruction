@@ -9,7 +9,7 @@ User stories: 19–21, 43, 45–46.
 
 **Blocked by:** 04 — Inspect every body and hand annotation record.
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] Public inspection retains both manual and automatic placements by default and offers an explicit manual-only view without changing source records.
 - [ ] Placement provenance remains available with joint names, anatomical sides, camera/view references, and source file/frame/record-position references. Do not convert labels into numeric confidence or visibility.
@@ -18,3 +18,4 @@ User stories: 19–21, 43, 45–46.
 - [ ] A notebook example compares unfiltered and manual-only coverage through the public package boundary and explains what the counts measure.
 - [ ] Public-boundary fixtures cover mixed manual/auto placements, records containing only automatic placements, missing joints, empty/multiple records, stable provenance, and unchanged unfiltered counts across repeated filtering.
 - [ ] Document the filtering behavior and report interpretation. Local inspection does not need capture-timestamp work, network access, or credentials and leaves raw inputs unchanged.
+

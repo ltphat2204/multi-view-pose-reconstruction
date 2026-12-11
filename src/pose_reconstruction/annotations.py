@@ -1,4 +1,4 @@
-"""Name-based released EgoPose annotations; no filtering or geometric inference."""
+"""Name-based released EgoPose annotations and placement coverage."""
 import copy
 import json
 
@@ -91,3 +91,27 @@ def validate_record(raw, allowed, selection, frame, location):
                     number = point.get(axis)
                     if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
                         fail(f'{prefix}/{axis}: expected finite numeric coordinate')
+
+
+def placement_coverage(dataset, take, kind, *, manual_only=False):
+    def counts():
+        return dict(source_observations=0, manual=0, auto=0, other_or_unlabelled=0, retained_observations=0)
+
+    totals = counts()
+    views = {}
+    for record in dataset.annotation_inputs(take, kind):
+        for view, skeletons in record['views'].items():
+            groups = views.setdefault(view, {})
+            for name, skeleton in skeletons.items():
+                group = groups.setdefault(name, counts())
+                for joint in skeleton['joints']:
+                    if not joint['available']:
+                        continue
+                    placement = joint['placement']
+                    label = placement if placement in ('manual', 'auto') else 'other_or_unlabelled'
+                    for bucket in (totals, group):
+                        bucket['source_observations'] += 1
+                        bucket[label] += 1
+                        if not manual_only or placement == 'manual':
+                            bucket['retained_observations'] += 1
+    return {'manual_only': manual_only, 'source_inventory': dataset.annotation_inventory(take, kind), 'totals': totals, 'views': views}
