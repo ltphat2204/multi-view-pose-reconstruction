@@ -73,10 +73,19 @@ class Dataset:
         from .frame_context import frame_context
         return frame_context(self, take, camera, frame)
 
-    def annotation_inputs(self, take, kind):
+    def annotation_inputs(self, take, kind, *, manual_only=False):
         """Every 2D annotation record; no 3D reference fields are returned."""
         from .annotations import load_records
-        return load_records(self, take, kind)
+        records = load_records(self, take, kind)
+        if manual_only:
+            for record in records:
+                for view in record['views'].values():
+                    for skeleton in view.values():
+                        for joint in skeleton['joints']:
+                            if joint['placement'] != 'manual':
+                                joint['available'] = False
+                                joint['coordinates'] = None
+        return records
 
     def ground_truth(self, take, kind):
         """Every reference record, exposed independently of annotation input."""
@@ -87,3 +96,8 @@ class Dataset:
         """Full unfiltered record population, including empty records."""
         from .annotations import inventory
         return inventory(self, take, kind)
+
+    def placement_coverage(self, take, kind, *, manual_only=False):
+        """Count 2D observations by source placement, view and anatomical skeleton."""
+        from .annotations import placement_coverage
+        return placement_coverage(self, take, kind, manual_only=manual_only)
