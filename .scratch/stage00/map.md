@@ -8,7 +8,8 @@
 
 ## Decisions-so-far
 
-- [04 � Inspect every annotation record](issues/04-inspect-all-annotation-records.md) resolved: all-record 17/21/21 access separates 2D and references, preserves source/availability/placement, and supplies offline inventory command plus notebook example. Thirteen fixtures pass; real body records34/101/106 and hand30/95/92 include four empty hand records.
+- [05 — Frame context and camera conventions](issues/05-trace-time-and-camera-conventions.md) resolved: exact tutorial capture-row mapping, unavailable final boundary, clock/image-space provenance and static/indexed source cameras; seven fixture tests pass, real first/final frame and Aria metadata demonstrated, five raw checksums unchanged.
+- [04 � Inspect every annotation record](issues/04-inspect-all-annotation-records.md) resolved: all-record 17/21/21 access separates 2D and references, preserves source/availability/placement, and supplies offline inventory command plus notebook example. Thirteen fixtures pass; real body records34/101/106 and hand30/95/92 include four empty hand records.
 
 - [03 — Inspect a selected take](issues/03-inspect-selected-take.md) resolved: fixed setup configuration, read-only selected metadata, native RGB frame/camera source access and offline command now work; three public fixture tests pass and both cmu_bike02_4 boundary views decoded at original resolution. Tickets 04 and 05 can extend `pose_reconstruction.dataset.Dataset`.
 
