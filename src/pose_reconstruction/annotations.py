@@ -1,6 +1,6 @@
 """Name-based released EgoPose annotations and placement coverage."""
 import copy
-import json
+from .sources import annotation_source, load_json
 
 BODY_JOINTS = ('nose', 'left-eye', 'right-eye', 'left-ear', 'right-ear', 'left-shoulder', 'right-shoulder', 'left-elbow', 'right-elbow', 'left-wrist', 'right-wrist', 'left-hip', 'right-hip', 'left-knee', 'right-knee', 'left-ankle', 'right-ankle')
 HAND_JOINTS = {side: (f'{side}_wrist',) + tuple(f'{side}_{finger}_{i}' for finger in ('thumb', 'index', 'middle', 'ring', 'pinky') for i in range(1, 5)) for side in ('left', 'right')}
@@ -15,6 +15,7 @@ def skeletons(points, kind, dimensions):
             point = points.get(joint)
             value = {'name': joint, 'available': point is not None, 'coordinates': [point[axis] for axis in dimensions] if point is not None else None, 'confidence': point.get('confidence') if point else None, 'visibility': point.get('visibility') if point else None, 'original_fields': copy.deepcopy(point)}
             if dimensions == 'xy':
+                value['retained'] = point is not None
                 value['placement'] = point.get('placement') if point else None
             joints.append(value)
         result[name] = {'side': None if name == 'body' else name.split('_')[0], 'joints': joints}
@@ -25,11 +26,8 @@ def load_records(dataset, take, kind, reference=False):
     if kind not in ('body', 'hand'):
         raise ValueError('Annotation kind must be body or hand')
     selection = dataset.take(take)['selection']
-    source = f"annotations/ego_pose/{selection['split']}/{kind}/annotation/{selection['take_uid']}.json"
-    try:
-        data = json.loads((dataset.root / source).read_text())
-    except json.JSONDecodeError as error:
-        raise ValueError(f'{source}: malformed JSON: {error}') from error
+    source = annotation_source(selection, kind)
+    data = load_json(dataset.root / source)
     output = []
     if not isinstance(data, dict):
         raise ValueError(f'{source}: annotations must be a frame-keyed object')
@@ -58,8 +56,8 @@ def inventory(dataset, take, kind):
     inputs = load_records(dataset, take, kind)
     references = load_records(dataset, take, kind, reference=True)
     selection = dataset.take(take)['selection']
-    source = f"annotations/ego_pose/{selection['split']}/{kind}/annotation/{selection['take_uid']}.json"
-    frames = {int(frame) for frame in json.loads((dataset.root / source).read_text())}
+    source = annotation_source(selection, kind)
+    frames = {int(frame) for frame in load_json(dataset.root / source)}
     empty = sum(not any(j['available'] for view in r['views'].values() for skeleton in view.values() for j in skeleton['joints']) and not any(j['available'] for skeleton in ref['skeletons'].values() for j in skeleton['joints']) for r, ref in zip(inputs, references))
     return {'kind': kind, 'frame_count': len(frames), 'record_count': len(inputs), 'empty_record_count': empty, 'frame_range': [min(frames), max(frames)] if frames else None}
 

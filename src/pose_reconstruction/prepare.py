@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from .dataset import Dataset
+from .sources import annotation_source, file_sha256, load_json
 
 LIMITATIONS = [
     'Setup subset only; no final experiment roles or evaluation split assigned.',
@@ -52,10 +53,7 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None, sm
 
     def load(source):
         path = asset(source)
-        try:
-            return json.loads(path.read_text())
-        except (ValueError, UnicodeError) as error:
-            raise ValueError(f'{source}: malformed JSON: {error}') from error
+        return load_json(path)
 
     def attempt(label, action):
         try:
@@ -188,7 +186,7 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None, sm
             if camera not in camera_data:
                 report['errors'].append({'source': camera_source, 'reason': f'missing selected camera {camera}'})
         for kind in ('body', 'hand'):
-            source = f"annotations/ego_pose/{item['split']}/{kind}/annotation/{item['take_uid']}.json"
+            source = annotation_source(item, kind)
             def annotations(kind=kind, source=source):
                 asset(source)
                 inputs = dataset.annotation_inputs(name, kind)
@@ -215,11 +213,7 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None, sm
     if total > report['manifest']['download_cap_bytes']:
         report['errors'].append({'source': raw, 'reason': f'local raw assets exceed approved 20 GiB cap: {total} bytes'})
     for path in sorted(assets):
-        digest = hashlib.sha256()
-        with path.open('rb') as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-                digest.update(chunk)
-        report['manifest']['assets'].append({'path': path.relative_to(repo).as_posix(), 'size_bytes': path.stat().st_size, 'sha256': digest.hexdigest()})
+        report['manifest']['assets'].append({'path': path.relative_to(repo).as_posix(), 'size_bytes': path.stat().st_size, 'sha256': file_sha256(path)})
     report['valid'] = not report['errors']
     if destination is not None:
         destination.parent.mkdir(parents=True, exist_ok=True)

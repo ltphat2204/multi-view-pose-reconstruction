@@ -4,7 +4,7 @@ Run from the checkout: python scripts/execute_stage00.py [--repository SOURCE_RE
 Writes only ignored processed outputs. Hashes the full raw tree before/after.
 """
 import argparse
-import hashlib
+from pose_reconstruction.sources import file_sha256
 import json
 import os
 from pathlib import Path
@@ -19,11 +19,7 @@ def hashes(root):
     result = {}
     for path in sorted(root.rglob('*')):
         if path.is_file():
-            digest = hashlib.sha256()
-            with path.open('rb') as stream:
-                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-                    digest.update(chunk)
-            result[path.relative_to(root).as_posix()] = digest.hexdigest()
+            result[path.relative_to(root).as_posix()] = file_sha256(path)
     return result
 
 
