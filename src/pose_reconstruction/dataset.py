@@ -65,10 +65,10 @@ class Dataset:
 
     def camera_metadata(self, take, camera, frame):
         """Return source camera fields, without asserting numerical geometry conventions."""
-        selected = self._selected_frame(take, camera, frame)
-        selection = selected['selection']
-        source = f"annotations/ego_pose/{selection['split']}/camera_pose/{selection['take_uid']}.json"
-        metadata = json.loads((self.root / source).read_text())
-        if camera not in metadata:
-            raise ValueError(f'{source}: missing camera {camera}')
-        return {'metadata': metadata[camera], 'source': source, 'take_uid': selection['take_uid'], 'camera': camera, 'frame_number': frame}
+        from .cameras import camera_metadata
+        return camera_metadata(self, take, camera, frame)
+
+    def frame_context(self, take, camera, frame):
+        """Inspect capture clock provenance separately from playback time."""
+        from .frame_context import frame_context
+        return frame_context(self, take, camera, frame)
