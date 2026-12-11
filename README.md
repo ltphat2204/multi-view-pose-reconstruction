@@ -88,3 +88,11 @@ camera = dataset.camera_metadata("cmu_bike02_4", "cam01", 109)
 ```
 
 `frame["image"]` is an original-size NumPy `uint8` RGB array, height × width × 3. OpenCV seeks to the requested frame and decodes one result; codecs may internally decode preceding keyframe data, but no full sequence is retained in RAM. `source` paths are relative to the data root. `video_relative_time_seconds` is video playback time, not capture time. A valid final frame remains readable. Camera `metadata` preserves original fields, including unknown fields; the requested frame reference does not certify matrix direction, units, distortion model or geometric correctness. Unselected videos are not opened or required. Original video pixels and undistorted annotation pixels must not be overlaid without later geometry validation.
+
+## Stage 00 offline validation
+
+Run `uv run python -m pose_reconstruction.prepare` after downloading. The command
+writes a deterministic full manifest/inventory to
+`data/processed/stage00/setup-inventory.json`, returns a failing exit code for
+structural errors or missing selected assets, and leaves raw data unchanged.
+See [preparation schema and validation rules](docs/setup-preparation.md).

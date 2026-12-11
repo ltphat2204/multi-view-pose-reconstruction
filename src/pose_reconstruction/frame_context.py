@@ -17,7 +17,14 @@ def frame_context(dataset, take, camera, frame):
         start, end = metadata['timesync_start_idx'], metadata['timesync_end_idx']
         if any(isinstance(x, bool) or not isinstance(x, int) for x in (start, end)) or not 0 <= start < end:
             raise ValueError('invalid synchronization indices')
-        captures = json.loads((dataset.root / 'captures.json').read_text())
+        capture_path = dataset.root / 'captures.json'
+        capture_stat = capture_path.stat()
+        capture_key = (capture_stat.st_mtime_ns, capture_stat.st_size)
+        cached_captures = getattr(dataset, '_capture_catalog', None)
+        if cached_captures is None or cached_captures[0] != capture_key:
+            cached_captures = (capture_key, json.loads(capture_path.read_text()))
+            dataset._capture_catalog = cached_captures
+        captures = cached_captures[1]
         matches = [c for c in captures if c['capture_uid'] == metadata['capture_uid']]
         if len(matches) != 1:
             raise ValueError('missing or conflicting capture_uid')
@@ -30,14 +37,24 @@ def frame_context(dataset, take, camera, frame):
         timestamp['reason'] = 'Frame excluded by documented synchronization end boundary; no capture time extrapolated'
     else:
         row_index = start + 1 + frame
-        with (dataset.root / source).open(newline='') as stream:
-            reader = csv.DictReader(stream)
-            columns = [c for c in (reader.fieldnames or []) if c.endswith('_214-1_capture_timestamp_ns')]
-            if len(columns) != 1:
-                raise ValueError(f'{source}: expected one Aria RGB capture timestamp column, found {columns}')
-            column = columns[0]
-            timestamp.update(source_row=row_index, source_column=column, reference_clock=column.split('_214-1_')[0] + ' capture clock')
-            row = next((row for index, row in enumerate(reader) if index == row_index), None)
+        # Retain only this take's mapped rows; invalidate when the source changes.
+        path = dataset.root / source
+        stat = path.stat()
+        cache_key = (source, stat.st_mtime_ns, stat.st_size, start, end)
+        cache = getattr(dataset, '_timesync_rows', {})
+        if cache_key not in cache:
+            from itertools import islice
+            with path.open(newline='') as stream:
+                reader = csv.DictReader(stream)
+                columns = [c for c in (reader.fieldnames or []) if c.endswith('_214-1_capture_timestamp_ns')]
+                if len(columns) != 1:
+                    raise ValueError(f'{source}: expected one Aria RGB capture timestamp column, found {columns}')
+                cache = {cache_key: (columns[0], list(islice(reader, start + 1, end)))}
+            dataset._timesync_rows = cache
+        column, rows = cache[cache_key]
+        timestamp.update(source_row=row_index, source_column=column, reference_clock=column.split('_214-1_')[0] + ' capture clock')
+        offset = row_index - start - 1
+        row = rows[offset] if offset < len(rows) else None
         if row is None:
             raise ValueError(f'{source}: missing synchronization data row {row_index} for {take} frame {frame}')
         value = row.get(column)
