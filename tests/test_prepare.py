@@ -80,7 +80,7 @@ def test_preparation_command_writes_processed_report_and_failure_exit(setup_sour
     repo,root,config=setup_source
     (repo/'selection.json').write_text(json.dumps(config))
     env=dict(os.environ, PYTHONPATH=str(__import__('pathlib').Path(__file__).resolve().parents[1]/'src'))
-    command=[sys.executable,'-m','pose_reconstruction.prepare','--repository',str(repo),'--config','selection.json']
+    command=[sys.executable,'-m','pose_reconstruction.prepare','--repository',str(repo),'--config','selection.json','--smoke']
     result=subprocess.run(command,env=env,capture_output=True,text=True)
     assert result.returncode==0, result.stderr
     path=repo/'data/processed/stage00/setup-inventory.json'
@@ -88,11 +88,11 @@ def test_preparation_command_writes_processed_report_and_failure_exit(setup_sour
     assert json.loads(first)['valid'] is True
     result=subprocess.run(command,env=env,capture_output=True,text=True)
     assert result.returncode==0 and path.read_bytes()==first
-    (root/'metadata.json').unlink()
+    (root/'takes/demo/cam01.avi').unlink()
     result=subprocess.run(command,env=env,capture_output=True,text=True)
     assert result.returncode==1
     assert json.loads(path.read_text())['valid'] is False
-    assert 'metadata.json' in result.stdout
+    assert 'cam01.avi' in result.stdout
     with pytest.raises(ValueError): prepare(repo,config=config,output='data/raw/report.json')
 
 def test_preparation_rejects_conflicting_take_names(setup_source):
@@ -115,3 +115,17 @@ def test_preparation_rejects_two_selected_camera_ids_for_one_video(setup_source)
     report=prepare(repo,config=config)
     assert report['valid'] is False
     assert 'conflicting selected video sources' in str(report['errors'])
+
+def test_research_inspection_reports_sample_counts_separately_from_inventory(setup_source):
+    repo, root, config = setup_source
+    report = prepare(repo, config=config, smoke=True)
+    assert report['valid'] is True
+    inspection = report['inspection']
+    assert inspection['video_samples'][0]['shape'] == [24, 32, 3]
+    assert inspection['video_samples'][0]['image_bytes'] == 2304
+    body = inspection['annotation_samples'][0]
+    assert body['kind'] == 'body'
+    assert body['source_record_count'] == 2
+    assert body['sampled_record_count'] == 1
+    assert body['sample']['provenance']['record_position'] == 0
+    assert inspection['annotation_samples'][1]['source_record_count'] == 2

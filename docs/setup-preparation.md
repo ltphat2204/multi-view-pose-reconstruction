@@ -104,5 +104,60 @@ is unverified. Camera matrix checks establish structure only, not geometry.
 Validation probes each selected video's metadata and decodes its first/last
 selected frames. It does not establish integrity of every encoded frame. Body and
 hand annotation windows remain independent. This is setup evidence; final
-experiment roles, geometry, reconstruction, and ticket 08's complete notebook/smoke
-acceptance remain later work.
+experiment roles, geometry, and reconstruction remain later work.
+
+## Complete research notebook and real-subset smoke check
+
+After the official download prerequisite above, from a fresh shell:
+
+```powershell
+uv sync --locked
+uv run python -m pose_reconstruction.prepare --smoke
+uv run python scripts/execute_stage00.py
+uv run pytest -q
+```
+
+`--smoke` extends the same public preparation boundary with an `inspection` section:
+one native first-frame sample per selected video (shape, image byte count, source,
+image space and time context; no pixel arrays), and one display record per
+annotation kind/take. `source_record_count` and `sampled_record_count` are separate.
+The complete inventory, manual/all coverage, and independent 3D references remain
+unchanged. Missing or undecodable selected assets fail the command with their
+source location and exit code 1. Validation still decodes first and final selected
+frames; it does not certify every encoded frame.
+
+The execution script starts a fresh kernel using its own Python executable and the
+notebook verifies that executable belongs to the package checkout's `.venv`.
+It supplies an environment allowlist without download credential variables. The
+notebook denies Python socket connections and DNS resolution after kernel startup,
+and asserts that its guard rejects a connection attempt before any request.
+Jupyter kernel messaging uses ZMQ. This is an application-level guard, not an OS
+network sandbox. No notebook/preparation code reads downloader credential files;
+external user configuration is neither removed nor needed.
+
+The script hashes **every raw file** in streaming 1 MiB chunks before and after the
+complete preparation, six-view smoke and notebook display workflow. It writes
+`execution-evidence.json`, `research-inspection.json`, and
+`research-executed.ipynb` under ignored `data/processed/stage00`. The source
+notebook stays cleared for version control; inspect the executed copy locally.
+Only one RGB image and one figure are held per sequential display step. Each
+3840×2160 RGB image occupies 24,883,200 bytes; codecs and figures use additional
+bounded working memory. No entire video sequence is retained. This is a retained
+array bound, not a claim about maximum process RSS.
+
+When licensed sources live in a different checkout, keep them there and run:
+
+```powershell
+uv run python scripts/execute_stage00.py --repository D:\path\to\source-checkout
+uv run python -m pose_reconstruction.prepare --repository D:\path\to\source-checkout --config C:\path\to\code-checkout\configs\stage00.json --smoke
+```
+
+The explicit source repository owns the raw and processed directories; the running
+package and notebook remain from the code checkout. On a normal checkout no path
+option is necessary. Manifest asset references remain relative to that source
+repository. Do not copy licensed files or generated notebook images into commits.
+The notebook reports independent body/hand windows, full records including empty
+records, both anatomical hands, source provenance, availability, placement coverage,
+camera fields and unknown conventions, final-boundary timestamp reasons and image
+spaces. It shows original pixels without overlays. See the schema and linked
+annotation/time documentation for interpretation limits.

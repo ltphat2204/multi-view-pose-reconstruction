@@ -17,11 +17,13 @@ LIMITATIONS = [
 ]
 
 
-def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None):
+def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None, smoke=False):
     """Return a complete report; any structural failure sets valid=False.
 
     References are relative to repository. Optional output must be within data/processed.
     Sources are read only. No network or credentials are used.
+    smoke=True adds compact single-frame and annotation display summaries;
+    full source inventories remain unfiltered and no pixel arrays are retained.
     """
     repo = Path(repository).resolve()
     root = (repo / raw).resolve()
@@ -35,6 +37,8 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None):
         destination = None
     report = {'schema_version': 1, 'valid': False, 'errors': [], 'limitations': LIMITATIONS,
               'manifest': {'assets': [], 'selection_filter': {'manual_only': False}, 'source_version': None}, 'inventory': []}
+    if smoke:
+        report['inspection'] = {'video_samples': [], 'annotation_samples': []}
     assets = set()
 
     def asset(source):
@@ -144,7 +148,16 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None):
                 if 'fps' in dataset.config and abs(fps - dataset.config['fps']) > 0.01:
                     raise ValueError(f'{source}: fps {fps} conflicts with configuration')
                 for frame in set(interval):
-                    dataset.read_frame(name, camera, frame)
+                    decoded = dataset.read_frame(name, camera, frame)
+                    if smoke and frame == interval[0]:
+                        report['inspection']['video_samples'].append({
+                            'take': name, 'camera': camera, 'frame_number': frame,
+                            'source': decoded['source'], 'image_space': decoded['image_space'],
+                            'shape': list(decoded['image'].shape),
+                            'image_bytes': decoded['image'].nbytes,
+                            'context': dataset.frame_context(name, camera, frame),
+                        })
+                    del decoded
                 result['videos'][camera] = {'source': source, 'derived': {'frame_count': count, 'resolution': size, 'fps': fps, 'decoded_boundary_frames': sorted(set(interval))}}
                 result['frames'][camera] = [dataset.frame_context(name, camera, f) for f in range(interval[0], interval[1] + 1)]
             attempt(selected['videos'][camera]['source'], video)
@@ -185,6 +198,15 @@ def prepare(repository, *, config=None, raw='data/raw/egoexo4d', output=None):
                         raise ValueError(f'{source}: frame {frame} outside selected range {interval}')
                 result['annotations'][kind] = {'inputs': inputs, 'ground_truth': dataset.ground_truth(name, kind), 'source_inventory': dataset.annotation_inventory(name, kind), 'all_coverage': dataset.placement_coverage(name, kind), 'manual_coverage': dataset.placement_coverage(name, kind, manual_only=True)}
             attempt(source, annotations)
+            if smoke and kind in result['annotations']:
+                annotation = result['annotations'][kind]
+                records = annotation['inputs']
+                report['inspection']['annotation_samples'].append({
+                    'take': name, 'kind': kind,
+                    'source_record_count': annotation['source_inventory']['record_count'],
+                    'sampled_record_count': min(1, len(records)),
+                    'sample': records[0] if records else None,
+                })
 
     attempt('configuration/sources', inspect)
     total = sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) if root.is_dir() else 0
@@ -211,9 +233,10 @@ def main():
     parser.add_argument('--config', default=None)
     parser.add_argument('--raw', default='data/raw/egoexo4d')
     parser.add_argument('--output', default='data/processed/stage00/setup-inventory.json')
+    parser.add_argument('--smoke', action='store_true', help='Include bounded video and annotation inspection samples')
     args = parser.parse_args()
     config = Path(args.repository) / args.config if args.config else None
-    report = prepare(args.repository, config=config, raw=args.raw, output=args.output)
+    report = prepare(args.repository, config=config, raw=args.raw, output=args.output, smoke=args.smoke)
     print(json.dumps({'valid': report['valid'], 'inspected_assets': len(report['manifest']['assets']), 'takes': len(report['inventory']), 'errors': report['errors'], 'output': args.output}, indent=2))
     return 0 if report['valid'] else 1
 
