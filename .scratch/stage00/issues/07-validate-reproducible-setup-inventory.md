@@ -9,7 +9,7 @@ User stories: 6, 31–40, 42–43, 45–46.
 
 **Blocked by:** 05 — Trace frames to capture time and camera conventions; 06 — Compare manual and automatic placement coverage.
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] The public preparation/validation command covers the exact three takes, six selected videos, and selected frame ranges in the canonical spec without automatically expanding the subset or assigning experiment roles.
 - [ ] The generated setup manifest records dataset/release identity, setup purpose, official source split labels, relative asset references, source versions/checksums, selected cameras, frame ranges, and selection/filter settings.
@@ -21,3 +21,4 @@ User stories: 6, 31–40, 42–43, 45–46.
 - [ ] Generated inventories are separated from immutable raw inputs; licensed source data, generated outputs, and secrets remain outside commits. Preparation neither downloads data nor modifies raw files.
 - [ ] Public-boundary fixtures verify complete counting, manifest provenance, deterministic repeated runs, structural-error failure, supported missing-data success, offline operation, and unchanged raw source contents.
 - [ ] A command/notebook demonstration validates the downloaded setup subset and explains the report. Document the command, schema, filtering/counting semantics, and known limitations for ticket 08's complete acceptance run.
+
