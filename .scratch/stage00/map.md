@@ -8,6 +8,8 @@
 
 ## Decisions-so-far
 
+- [05 — Frame context and camera conventions](issues/05-trace-time-and-camera-conventions.md) resolved: exact tutorial capture-row mapping, unavailable final boundary, clock/image-space provenance and static/indexed source cameras; seven fixture tests pass, real first/final frame and Aria metadata demonstrated, five raw checksums unchanged.
+
 - [03 — Inspect a selected take](issues/03-inspect-selected-take.md) resolved: fixed setup configuration, read-only selected metadata, native RGB frame/camera source access and offline command now work; three public fixture tests pass and both cmu_bike02_4 boundary views decoded at original resolution. Tickets 04 and 05 can extend `pose_reconstruction.dataset.Dataset`.
 
 - User approved both body and hand, original-resolution data under the repo, at least two synchronized camera views, a 20 GiB cap, and allowing separate takes for body and hand.
