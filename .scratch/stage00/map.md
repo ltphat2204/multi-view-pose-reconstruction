@@ -8,6 +8,8 @@
 
 ## Decisions-so-far
 
+- [03 — Inspect a selected take](issues/03-inspect-selected-take.md) resolved: fixed setup configuration, read-only selected metadata, native RGB frame/camera source access and offline command now work; three public fixture tests pass and both cmu_bike02_4 boundary views decoded at original resolution. Tickets 04 and 05 can extend `pose_reconstruction.dataset.Dataset`.
+
 - User approved both body and hand, original-resolution data under the repo, at least two synchronized camera views, a 20 GiB cap, and allowing separate takes for body and hand.
 - User approved Lab22 credential creation and local configuration; secrets remain outside the repository.
 - Grilling is complete: the user confirmed the consolidated shared understanding. Implementation remains a separate explicit request.
@@ -35,3 +37,5 @@ Every slice includes observable public behavior, a command/notebook demonstratio
 - No open Stage 00 specification decisions remain. The spec is published with ready-for-agent status; implementation has not started.
 - Final experiment subset selection remains later work under the confirmed setup-only scope. Implementation requires a separate explicit request.
 - Existing local fit/validation/test labels and record-0 survey selection are provisional, not agreed evaluation policies.
+
+

@@ -52,3 +52,39 @@ Select the project's `.venv` kernel in VS Code. The environment includes the gui
 Start with a small [EgoPose subset](https://docs.ego-exo4d-data.org/annotations/ego_pose/). Confirm camera metadata, timestamps, joint ordering, units, and coordinate frames before processing; keep annotation-input separate from detector predictions and reserve 3D ground truth for evaluation.
 
 Specs and tickets are tracked locally under `.scratch/<feature>/`; see [issue conventions](docs/agents/issue-tracker.md).
+
+## Stage 00 selected-take inspection
+
+Stage 00 uses the fixed original-resolution setup subset in [configs/stage00.json](configs/stage00.json): three takes, two exocentric cameras per take, inclusive full video ranges, Ego-Exo4D v2 and official train annotation labels. This selection establishes setup access; final experiment splits remain undecided.
+
+Download licensed data first with the [official Lab22 CLI](https://pypi.org/project/lab22/) and its [dataset instructions](https://docs.ego-exo4d-data.org/). Use its installed help for download syntax and authentication. Store credentials in the CLI's external user configuration, outside the repository. Select original 3840×2160 videos for only the configured camera pairs, metadata (`takes.json`, capture metadata), corresponding train body/hand/camera annotations and capture synchronization files. Place sources under `data/raw/egoexo4d`; retain the official relative directory layout. Keep the complete selection within the approved 20 GiB cap; do not expand it automatically. This project does not download data.
+
+From a fresh PowerShell at the repository root:
+
+```powershell
+uv sync --locked
+uv run python -c "import pose_reconstruction; print(pose_reconstruction.__file__)"
+uv run python -m ipykernel install --user --name pose-reconstruction --display-name "Pose reconstruction (.venv)"
+uv run jupyter lab notebooks/research.ipynb
+```
+
+Select **Pose reconstruction (.venv)** in Jupyter. Re-register the kernel after moving a checkout. Command inspection exercises the same package in that environment:
+
+```powershell
+uv run python -m pose_reconstruction.inspect_take --take cmu_bike02_4 --frame 109
+uv run pytest
+```
+
+The command reports take/capture source metadata, selected video references, frame dimensions and camera source fields; it reads one original frame per selected view without an annotation overlay. `--root` accepts another local data root and `--config` accepts a selection JSON for controlled fixtures. After downloading, inspection requires neither network access nor credentials and writes no raw files.
+
+```python
+from pose_reconstruction.dataset import Dataset
+
+dataset = Dataset("data/raw/egoexo4d", "configs/stage00.json")
+dataset.list_takes()
+take = dataset.take("cmu_bike02_4")  # name or take UID
+frame = dataset.read_frame("cmu_bike02_4", "cam01", 109)
+camera = dataset.camera_metadata("cmu_bike02_4", "cam01", 109)
+```
+
+`frame["image"]` is an original-size NumPy `uint8` RGB array, height × width × 3. OpenCV seeks to the requested frame and decodes one result; codecs may internally decode preceding keyframe data, but no full sequence is retained in RAM. `source` paths are relative to the data root. `video_relative_time_seconds` is video playback time, not capture time. A valid final frame remains readable. Camera `metadata` preserves original fields, including unknown fields; the requested frame reference does not certify matrix direction, units, distortion model or geometric correctness. Unselected videos are not opened or required. Original video pixels and undistorted annotation pixels must not be overlaid without later geometry validation.
