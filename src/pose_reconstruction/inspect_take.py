@@ -18,6 +18,7 @@ def main():
         frame = dataset.read_frame(args.take, camera, args.frame)
         views[camera] = {key: value for key, value in frame.items() if key != 'image'}
         views[camera]['image_shape'] = list(frame['image'].shape)
+        views[camera]['frame_context'] = dataset.frame_context(args.take, camera, args.frame)
         views[camera]['camera_metadata'] = dataset.camera_metadata(args.take, camera, args.frame)
     print(json.dumps({'selected_takes': dataset.list_takes(), 'take': selected, 'frames': views}, indent=2))
 
