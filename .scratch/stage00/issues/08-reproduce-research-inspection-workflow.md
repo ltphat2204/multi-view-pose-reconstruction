@@ -9,7 +9,7 @@ User stories: 1–2, 8–11, 36, 39–40, 43–48; completes the spec's combined
 
 **Blocked by:** 07 — Validate and reproduce the complete setup inventory.
 
-**Status:** ready-for-agent
+**Status:** claimed
 
 - [ ] Fresh-shell locked-environment installation and package import succeed, and the research notebook uses that same project environment.
 - [ ] The real-subset smoke workflow exercises the existing public dataset-access/preparation boundary, validates the fixed setup selection, and reads at least one sample from each of the six original-resolution selected videos.
@@ -21,3 +21,4 @@ User stories: 1–2, 8–11, 36, 39–40, 43–48; completes the spec's combined
 - [ ] Verify bounded single-frame access without loading a complete video into RAM and unchanged raw source contents after preparation, smoke checks, and notebook execution.
 - [ ] Documentation gives the reproducible local workflow, official CLI download prerequisite, setup manifest/schema interpretation, supported missing-data behavior, and limitations. Keep downloading separate from ordinary offline inspection.
 - [ ] Completion satisfies the canonical spec without adding detector inference, association, geometry validation, reconstruction, experiment split design, or custom download behavior. Do not close or modify the parent issue as part of this ticket.
+
